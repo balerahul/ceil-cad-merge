@@ -1,0 +1,55 @@
+# Ceiling Generator Configuration Example
+# Copy this file to config.yaml and modify the paths as needed
+
+# Grid (optional; infer from CSV max x/y if omitted)
+grid:
+  nx: 12        # Maximum x coordinate (optional - will be inferred from CSV if null)
+  ny: 8         # Maximum y coordinate (optional - will be inferred from CSV if null)
+  index_base: 1 # Base index for coordinates (1-based indexing)
+
+# File naming templates
+templates:
+  ceiling: "{prefix}_x{x}_y{y}.stl"       # Template for ceiling tile files
+  ring:    "{type}_ring_x{x}_y{y}.stl"    # Template for feature ring files
+  inner:   "{type}_x{x}_y{y}.stl"         # Template for inner feature files
+
+# Prefixes & synonyms
+naming:
+  ceiling_prefixes: ["ceil", "ciel"]   # Try these prefixes in order for ceiling files
+  type_map:
+    acinlet:   { sys: "ac",   io: "inlet"  }
+    acoutlet:  { sys: "ac",   io: "outlet" }
+    vinlet:    { sys: "v",    io: "inlet"  }
+    voutlet:   { sys: "v",    io: "outlet" }
+
+# Input files and directories - MODIFY THESE PATHS TO MATCH YOUR PROJECT
+input:
+  csv_file: "./stl_files/placement_trial_1_seed_153735.csv"            # CSV file with feature placements (optional - can be overridden by CLI)
+  ceiling_dir: "./stl_files/ciel-stls/"     # Directory containing ceiling tile STL files
+  acinlet_dir:  "./stl_files/acinlet-stls/"  # Directory containing AC inlet STL files
+  acoutlet_dir: "./stl_files/acoutlet-stls/" # Directory containing AC outlet STL files
+  vinlet_dir:   "./stl_files/vinlet-stls/"   # Directory containing ventilation inlet STL files
+  voutlet_dir:  "./stl_files/voutlet-stls/"  # Directory containing ventilation outlet STL files
+
+# Merge settings
+merge:
+  method: "concat"        # Merge method: "concat" (concatenate all triangles)
+  recompute_normals: false # Whether to recompute normals after merging
+  chunk_write: true       # Use chunked writing for large meshes to reduce memory usage
+
+# Output settings
+output:
+  dir: "build/{stamp}_{label}"           # Output directory template ({stamp} = timestamp, {label} = CSV basename)
+  ceiling_filename: "ceiling_merged.stl" # Name of the merged ceiling STL file
+  parts_dirname: "parts"                 # Name of subdirectory for individual part STL files
+
+# Behavior settings
+behavior:
+  assume_prepositioned: true     # Assume STL files are already positioned correctly (no transforms needed)
+  collision_policy: "error"      # How to handle feature collisions: "error" | "warn" | "keep-first"
+  allow_multi_feature_per_cell: true   # Allow multiple features in the same grid cell
+  fail_on_missing_files: true    # Fail if required STL files are missing (vs. warn and continue)
+
+# Logging configuration
+logging:
+  level: "INFO"  # Logging level: "DEBUG" | "INFO" | "WARNING" | "ERROR"
